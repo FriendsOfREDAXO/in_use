@@ -1,0 +1,28 @@
+.in-use-table-details {
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    margin-bottom: 8px;
+    padding: 8px 12px;
+}
+
+.in-use-table-details > summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.in-use-table-body {
+    margin-top: 10px;
+}
+
+.in-use-column-row {
+    padding: 4px 0;
+    border-top: 1px solid #f0f0f0;
+}
+
+.in-use-column-row:first-child {
+    border-top: none;
+}
+
+.in-use-db-entry {
+    margin-bottom: 10px;
+}
