@@ -128,7 +128,8 @@ class Scanner
         return match ($mode) {
             Config::MODE_EXACT => $column . ' = ' . $escapedFilename,
             Config::MODE_LIST => 'FIND_IN_SET(' . $escapedFilename . ', ' . $column . ')',
-            default => $column . ' REGEXP ' . $sql->escape('(^|[^[:alnum:]+_-])' . $filename),
+            // LIKE zuerst: grenzt schnell ein, der regulaere Ausdruck prueft danach die Wortgrenzen
+            default => '(' . $column . ' LIKE ' . $sql->escape('%' . $sql->escapeLikeWildcards($filename) . '%') . ' AND ' . $column . ' REGEXP ' . $sql->escape(Config::filenamePattern($filename)) . ')',
         };
     }
 
@@ -138,7 +139,7 @@ class Scanner
         try {
             $rows = $sql->getArray(
                 'SELECT `id`, `name` FROM `' . rex::getTable('template') . '` WHERE `content` REGEXP '
-                . $sql->escape('(^|[^[:alnum:]+_-])' . $filename)
+                . $sql->escape(Config::filenamePattern($filename))
             );
         } catch (rex_sql_exception) {
             return '';
@@ -161,7 +162,7 @@ class Scanner
     private static function scanModules(string $filename): string
     {
         $sql = rex_sql::factory();
-        $pattern = $sql->escape('(^|[^[:alnum:]+_-])' . $filename);
+        $pattern = $sql->escape(Config::filenamePattern($filename));
 
         try {
             $rows = $sql->getArray(

@@ -41,6 +41,9 @@ Backend → InUse Check. Pro Spalte ist ein Vergleichsmodus wählbar:
   Bei Artikel-IDs wird beidseitig auf Ziffern-Grenzen geprüft (`123` matcht nicht `1234`).
 - **exakt**: Spaltenwert entspricht exakt dem Dateinamen/der Artikel-ID.
 - **Liste**: `FIND_IN_SET` — für kommagetrennte Werte.
+- **Link im Text** (nur Artikel): `redaxo://ID` (auch in JSON) und `article_id=ID` — passend für Richtext, Builder-Inhalte und Link-Felder; andere Zahlen im Text stören nicht.
+
+Für Artikel lassen sich auch Ganzzahl-Spalten wählen (z. B. `rex_article_slice.link1`). Verweise eines Artikels auf sich selbst verhindern das Löschen nicht.
 
 Ein "Testlauf"-Panel je Bereich prüft einen Dateinamen bzw. eine Artikel-ID gegen
 die gespeicherte Konfiguration, ohne etwas zu löschen.

@@ -30,7 +30,7 @@ class DbInspector
     /**
      * @return list<array{name: string, type: string}>
      */
-    public static function listColumns(string $tableName): array
+    public static function listColumns(string $tableName, bool $withInteger = false): array
     {
         if ($tableName === '') {
             return [];
@@ -54,7 +54,8 @@ class DbInspector
             $isTextLike = str_contains($typeLower, 'char')
                 || str_contains($typeLower, 'text')
                 || str_contains($typeLower, 'blob')
-                || str_contains($typeLower, 'json');
+                || str_contains($typeLower, 'json')
+                || ($withInteger && str_contains($typeLower, 'int(') && 'id' !== $name);
 
             if (!$isTextLike) {
                 continue;

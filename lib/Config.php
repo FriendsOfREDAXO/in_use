@@ -14,8 +14,10 @@ class Config
     public const MODE_CONTAINS = 'contains';
     public const MODE_EXACT = 'exact';
     public const MODE_LIST = 'list';
+    /** nur Artikel: Link im Text (redaxo://ID, article_id=ID) */
+    public const MODE_LINK = 'link';
 
-    private const MODES = [self::MODE_CONTAINS, self::MODE_EXACT, self::MODE_LIST];
+    private const MODES = [self::MODE_CONTAINS, self::MODE_EXACT, self::MODE_LIST, self::MODE_LINK];
 
     /**
      * @return list<array{source: 'yform'|'db', table: string, yform_table: string, columns: list<array{name: string, mode: string}>}>
@@ -133,6 +135,15 @@ class Config
     }
 
     /**
+     * Regulaerer Ausdruck fuer einen Dateinamen: Sonderzeichen maskiert, Grenze davor (wie Core) und dahinter,
+     * damit bild.jpg nicht in bild.jpg2 oder mein-bild.jpg gefunden wird.
+     */
+    public static function filenamePattern(string $filename): string
+    {
+        return '(^|[^[:alnum:]+_-])' . preg_quote($filename) . '($|[^[:alnum:]_-])';
+    }
+
+    /**
      * Verlinkter Treffer (Datensatz-Link bei YForm, sonst nur Tabelle+ID).
      *
      * @param array{source: 'yform'|'db', table: string, yform_table: string, columns: list<array{name: string, mode: string}>} $entry
@@ -148,6 +159,16 @@ class Config
             $editUrl = \rex_yform_manager::url($entry['yform_table'], $id);
 
             return '<a href="' . $editUrl . '">' . \rex_escape($label) . ' [id=' . $id . ']</a>';
+        }
+
+        if (\rex::getTable('article_slice') === $entry['table']) {
+            $slice = \rex_article_slice::getArticleSliceById($id);
+            if ($slice instanceof \rex_article_slice) {
+                $article = \rex_article::get($slice->getArticleId(), $slice->getClangId());
+                $url = \rex_url::backendPage('content/edit', ['article_id' => $slice->getArticleId(), 'clang' => $slice->getClangId(), 'mode' => 'edit'], false) . '#slice' . $id;
+
+                return '<a href="' . \rex_escape($url) . '">' . \rex_escape($article ? $article->getName() : 'Artikel') . ' [' . $slice->getArticleId() . ']</a>';
+            }
         }
 
         return 'Tabelle <code>' . \rex_escape($entry['table']) . '</code> [id=' . $id . ']';
