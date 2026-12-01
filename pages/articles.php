@@ -50,10 +50,10 @@ $modeLabels = PageRenderer::articleModeLabels();
 $yformTables = YformInspector::listTables();
 $yformSection = !YformInspector::isAvailable()
     ? '<p class="help-block">YForm ist nicht verfügbar.</p>'
-    : PageRenderer::renderYformSection($yformTables, [YformInspector::class, 'listArticleColumns'], $existingByTable, 'yform', $modeLabels, 'Artikelliste erkannt');
+    : PageRenderer::renderYformSection($yformTables, [YformInspector::class, 'listArticleColumns'], $existingByTable, 'yform', $modeLabels, 'Verweise erkannt');
 
 $dbTables = PageRenderer::dbTables();
-$dbColumnsMap = PageRenderer::dbColumnsMap($dbTables);
+$dbColumnsMap = PageRenderer::dbColumnsMap($dbTables, true); // auch Ganzzahlen, z. B. link1
 $dbTableOptions = PageRenderer::dbTableOptions($dbTables);
 $dbRepeaterHtml = PageRenderer::renderDbRepeater($existingEntries, $dbColumnsMap, 'db', $modeLabels, $dbTableOptions);
 
@@ -88,7 +88,7 @@ $body .= $csrf->getHiddenField();
 $body .= '<input type="hidden" name="func" value="save">';
 
 $body .= '<h3>YForm-Tabellen</h3>';
-$body .= '<p class="help-block">Spalten mit erkannter Artikel-Liste (mform <code>linklist</code>) sind automatisch vorausgewählt. Native <code>be_link</code>-Felder sind ausgeblendet, die deckt YForm bereits selbst ab.</p>';
+$body .= '<p class="help-block">Spalten mit erkannter Artikel-Liste (mform <code>linklist</code>), Link-Feld (<code>custom_link</code>), Richtext oder Builder-Inhalt sind automatisch vorausgewählt. Native <code>be_link</code>-Felder sind ausgeblendet, die deckt YForm bereits selbst ab.</p>';
 $body .= $yformSection;
 
 $body .= '<h3 style="margin-top:30px;">Beliebige DB-Tabellen</h3>';

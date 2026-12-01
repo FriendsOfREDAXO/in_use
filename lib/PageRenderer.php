@@ -26,6 +26,7 @@ class PageRenderer
     public static function articleModeLabels(): array
     {
         return [
+            Config::MODE_LINK => 'Link im Text (redaxo://ID)',
             Config::MODE_CONTAINS => 'enthält (Text/JSON, Ziffern-Randprüfung)',
             Config::MODE_EXACT => 'exakt (Spaltenwert = Artikel-ID)',
             Config::MODE_LIST => 'Liste (kommagetrennt)',
@@ -44,11 +45,11 @@ class PageRenderer
      * @param list<string> $dbTables
      * @return array<string, list<array{name: string, type: string}>>
      */
-    public static function dbColumnsMap(array $dbTables): array
+    public static function dbColumnsMap(array $dbTables, bool $withInteger = false): array
     {
         $map = [];
         foreach ($dbTables as $tableName) {
-            $map[$tableName] = DbInspector::listColumns($tableName);
+            $map[$tableName] = DbInspector::listColumns($tableName, $withInteger);
         }
 
         return $map;

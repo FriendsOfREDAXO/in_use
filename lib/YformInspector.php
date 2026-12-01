@@ -139,13 +139,15 @@ class YformInspector
             // mform's "linklist" speichert kommagetrennte Artikel-IDs, wird von
             // YForm/Core nicht automatisch beim Loeschen geprueft.
             $isLinklist = 'linklist' === $typeName;
+            // Links im Text: Richtext, Builder-Inhalte und Link-Felder (redaxo://ID)
+            $hasLinks = in_array($typeName, ['custom_link', 'content_builder'], true) || self::looksLikeRichtext($typeName, self::getAttributes($field));
 
             $columns[] = [
                 'name' => $name,
                 'label' => $label !== '' ? $label : $name,
                 'type_name' => $typeName,
-                'auto_detected' => $isLinklist,
-                'auto_mode' => $isLinklist ? Config::MODE_LIST : Config::MODE_EXACT,
+                'auto_detected' => $isLinklist || $hasLinks,
+                'auto_mode' => $isLinklist ? Config::MODE_LIST : ($hasLinks ? Config::MODE_LINK : Config::MODE_EXACT),
             ];
         }
 

@@ -1,5 +1,5 @@
 package: in_use
-version: '1.0.0'
+version: '1.1.0'
 author: FriendsOfREDAXO
 supportpage: https://github.com/FriendsOfREDAXO/in_use
 description: 'Erweitert die "In Verwendung"-Checks von Medienpool (MEDIA_IS_IN_USE) und Struktur (ART_PRE_DELETED) um frei konfigurierbare YForm-Tabellen, beliebige DB-Tabellen sowie Template-/Modul-Code.'

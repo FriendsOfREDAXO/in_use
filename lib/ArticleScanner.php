@@ -86,8 +86,14 @@ class ArticleScanner
         }
 
         try {
+            // Verweise des Artikels auf sich selbst verhindern das Loeschen nicht
+            $self = match ($entry['table']) {
+                \rex::getTable('article_slice') => ' AND `article_id` <> ' . $articleId,
+                \rex::getTable('article') => ' AND `id` <> ' . $articleId,
+                default => '',
+            };
             $rows = $sql->getArray(
-                'SELECT `id` FROM `' . $entry['table'] . '` WHERE ' . implode(' OR ', $conditions)
+                'SELECT `id` FROM `' . $entry['table'] . '` WHERE (' . implode(' OR ', $conditions) . ')' . $self
             );
         } catch (rex_sql_exception) {
             // Tabelle/Spalte existiert nicht mehr - Konfiguration ist veraltet.
@@ -117,6 +123,8 @@ class ArticleScanner
 
         return match ($mode) {
             Config::MODE_LIST => 'FIND_IN_SET(' . $articleId . ', ' . $column . ')',
+            // redaxo://12, redaxo://12-1, in JSON redaxo:\/\/12, Backend-Adressen article_id=12
+            Config::MODE_LINK => '(' . $column . ' LIKE ' . $sql->escape('%' . $articleId . '%') . ' AND ' . $column . ' REGEXP ' . $sql->escape('(redaxo:(\\\\?/){0,2}|article_id=)' . $articleId . '($|[^0-9])') . ')',
             Config::MODE_CONTAINS => $column . ' REGEXP ' . $sql->escape('(^|[^0-9])' . $articleId . '($|[^0-9])'),
             default => $column . ' = ' . $articleId,
         };

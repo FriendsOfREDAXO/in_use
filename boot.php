@@ -12,7 +12,8 @@ rex_extension::register('MEDIA_IS_IN_USE', [Scanner::class, 'isMediaInUse']);
 // geloescht werden. ART_PRE_DELETED feuert fuer Artikel UND Kategorien (eine
 // Kategorie ist intern ein Artikel mit startarticle=1, siehe
 // structure/lib/service_article.php::_deleteArticle()).
-rex_extension::register('ART_PRE_DELETED', [ArticleScanner::class, 'onArticlePreDeleted']);
+// EARLY: vor AddOns, die beim Loeschen schon etwas tun (z.B. Papierkorb).
+rex_extension::register('ART_PRE_DELETED', [ArticleScanner::class, 'onArticlePreDeleted'], rex_extension::EARLY);
 
 if (rex::isBackend() && rex::getUser()) {
     rex_perm::register('in_use[]');
